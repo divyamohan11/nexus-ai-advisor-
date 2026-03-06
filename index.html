@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusAI — Financial & Health Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f;
+    --surface: #0d1117;
+    --surface2: #131a24;
+    --border: rgba(255,255,255,0.07);
+    --fin-accent: #00e5a0;
+    --fin-glow: rgba(0,229,160,0.15);
+    --health-accent: #ff6b6b;
+    --health-glow: rgba(255,107,107,0.15);
+    --text: #e8edf5;
+    --muted: #5a6478;
+    --gold: #f5c842;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(6,8,15,0.8);
+    position: sticky; top: 0; z-index: 100;
+    padding: 18px 0;
+  }
+
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--fin-accent), #00b8ff);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; color: #000;
+  }
+
+  .logo span { color: var(--muted); font-weight: 400; }
+
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--fin-accent);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 4px 10px; border-radius: 100px;
+    letter-spacing: 0.05em;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 .fin { color: var(--fin-accent); }
+  .hero h1 .health { color: var(--health-accent); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 540px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* MODULE TABS */
+  .module-tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 48px;
+  }
+
+  .tab-btn {
+    padding: 12px 28px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .tab-btn:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+  .tab-btn.active-fin {
+    background: var(--fin-glow);
+    border-color: rgba(0,229,160,0.4);
+    color: var(--fin-accent);
+  }
+
+  .tab-btn.active-health {
+    background: var(--health-glow);
+    border-color: rgba(255,107,107,0.4);
+    color: var(--health-accent);
+  }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot-fin { background: var(--fin-accent); }
+  .dot-health { background: var(--health-accent); }
+
+  /* MODULE PANELS */
+  .module-panel { display: none; animation: fadeUp 0.4s ease; }
+  .module-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 768px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .card-full { grid-column: 1 / -1; }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .card-label.fin { color: var(--fin-accent); }
+  .card-label.health { color: var(--health-accent); }
+
+  /* FORM ELEMENTS */
+  .field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .field-group { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: rgba(255,255,255,0.2); }
+
+  .fin-panel input:focus, .fin-panel select:focus { border-color: rgba(0,229,160,0.5); }
+  .health-panel input:focus, .health-panel select:focus { border-color: rgba(255,107,107,0.5); }
+
+  select option { background: #1a2233; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* RANGE SLIDER */
+  .range-wrap { display: flex; align-items: center; gap: 12px; }
+  .range-wrap input[type=range] {
+    flex: 1; padding: 0;
+    -webkit-appearance: none; background: transparent; border: none;
+  }
+  .range-wrap input[type=range]::-webkit-slider-track {
+    height: 4px; border-radius: 2px; background: var(--surface2); border: 1px solid var(--border);
+  }
+  .fin-panel .range-wrap input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--fin-accent); cursor: pointer; margin-top: -6px;
+  }
+  .health-panel .range-wrap input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--health-accent); cursor: pointer; margin-top: -6px;
+  }
+  .range-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    min-width: 48px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  /* CHECKBOXES */
+  .checkbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 500px) { .checkbox-grid { grid-template-columns: 1fr 1fr; } }
+
+  .check-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.82rem;
+  }
+
+  .check-item input[type=checkbox] { display: none; }
+  .check-dot {
+    width: 14px; height: 14px; border-radius: 4px;
+    border: 1.5px solid var(--muted); flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .check-item.checked .check-dot { background: var(--health-accent); border-color: var(--health-accent); }
+  .check-item.checked { border-color: rgba(255,107,107,0.3); color: var(--text); }
+
+  /* CTA BUTTON */
+  .cta-btn {
+    width: 100%;
+    padding: 14px 28px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease;
+    letter-spacing: 0.01em;
+    margin-top: 8px;
+  }
+
+  .cta-fin {
+    background: linear-gradient(135deg, var(--fin-accent), #00c8ff);
+    color: #000;
+  }
+
+  .cta-health {
+    background: linear-gradient(135deg, var(--health-accent), #ff9f43);
+    color: #000;
+  }
+
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-inner { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+  /* LOADER */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* OUTPUT CARD */
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 20px;
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .output-card.visible { display: block; }
+
+  .output-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .output-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .output-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .tag-fin { background: var(--fin-glow); color: var(--fin-accent); border: 1px solid rgba(0,229,160,0.3); }
+  .tag-health { background: var(--health-glow); color: var(--health-accent); border: 1px solid rgba(255,107,107,0.3); }
+
+  .output-body { padding: 24px; }
+
+  /* METRICS ROW */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) { .metrics-row { grid-template-columns: 1fr 1fr; } }
+
+  .metric {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .metric-lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .metric-val.fin { color: var(--fin-accent); }
+  .metric-val.health { color: var(--health-accent); }
+  .metric-val.warn { color: var(--gold); }
+
+  /* AI RESPONSE */
+  .ai-response {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #c8d3e0;
+    white-space: pre-wrap;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .ai-response::-webkit-scrollbar { width: 4px; }
+  .ai-response::-webkit-scrollbar-track { background: transparent; }
+  .ai-response::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* RISK BADGE */
+  .risk-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .risk-low { background: rgba(0,229,160,0.1); color: var(--fin-accent); border: 1px solid rgba(0,229,160,0.3); }
+  .risk-elevated { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+  .risk-high { background: rgba(255,107,107,0.1); color: var(--health-accent); border: 1px solid rgba(255,107,107,0.3); }
+  .risk-crisis { background: rgba(220,38,38,0.15); color: #f87171; border: 1px solid rgba(220,38,38,0.4); }
+
+  /* SCENARIO BADGES */
+  .scenario-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  }
+
+  .scenario-tag {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .scenario-tag:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 32px 0 48px;
+    line-height: 1.6;
+  }
+
+  .disclaimer a { color: var(--muted); text-decoration: underline; }
+
+  /* SECTION DIVIDER */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .fill-fin { background: linear-gradient(90deg, var(--fin-accent), #00b8ff); }
+  .fill-health { background: linear-gradient(90deg, var(--health-accent), #ff9f43); }
+  .fill-gold { background: linear-gradient(90deg, var(--gold), #f5784a); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* GOAL SCENARIOS */
+  .goal-scenario-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .goal-scenario-btn:hover {
+    border-color: rgba(0,229,160,0.4);
+    color: var(--fin-accent);
+    background: var(--fin-glow);
+  }
+
+  /* STREAMING CURSOR */
+  .cursor-blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-mark">N</div>
+        NexusAI <span>/ Intelligence Suite</span>
+      </div>
+      <div class="header-badge">GEMINI · CLAUDE POWERED</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-eyebrow">AI-Powered Dual Intelligence System</div>
+    <h1>Your <span class="fin">Financial</span> &amp;<br><span class="health">Health</span> Advisor</h1>
+    <p>Data-driven insights for smarter money management and hypertension risk prediction — powered by generative AI.</p>
+
+    <div class="module-tabs">
+      <button class="tab-btn active-fin" id="tab-fin" onclick="switchModule('fin')">
+        <span class="dot dot-fin"></span> Financial Advisor
+      </button>
+      <button class="tab-btn" id="tab-health" onclick="switchModule('health')">
+        <span class="dot dot-health"></span> Hypertension Predictor
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== FINANCIAL MODULE ===== -->
+  <div class="module-panel fin-panel active" id="panel-fin">
+
+    <div class="scenario-strip">
+      <span style="font-size:0.78rem;color:var(--muted);align-self:center;">Quick scenarios:</span>
+      <button class="goal-scenario-btn" onclick="loadScenario('student')">🎓 Student</button>
+      <button class="goal-scenario-btn" onclick="loadScenario('professional')">💼 Professional</button>
+      <button class="goal-scenario-btn" onclick="loadScenario('retiree')">🏖️ Retiree</button>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Income & Expenses -->
+      <div class="card">
+        <div class="card-label fin">📊 Income &amp; Expenses</div>
+        <div class="field-group">
+          <div class="field">
+            <label>Monthly Income (₹)</label>
+            <input type="number" id="income" placeholder="60000" min="0">
+          </div>
+          <div class="field">
+            <label>Monthly Expenses (₹)</label>
+            <input type="number" id="expenses" placeholder="35000" min="0">
+          </div>
+          <div class="field">
+            <label>Current Savings (₹)</label>
+            <input type="number" id="savings" placeholder="100000" min="0">
+          </div>
+          <div class="field">
+            <label>Monthly Debt Payments (₹)</label>
+            <input type="number" id="debt" placeholder="10000" min="0">
+          </div>
+          <div class="field">
+            <label>Total Debt Outstanding (₹)</label>
+            <input type="number" id="total-debt" placeholder="200000" min="0">
+          </div>
+          <div class="field">
+            <label>Employment Type</label>
+            <select id="emp-type">
+              <option value="salaried">Salaried</option>
+              <option value="self-employed">Self-Employed</option>
+              <option value="student">Student</option>
+              <option value="retired">Retired</option>
+              <option value="freelancer">Freelancer</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goals -->
+      <div class="card">
+        <div class="card-label fin">🎯 Financial Goals</div>
+        <div class="field-group">
+          <div class="field full">
+            <label>Primary Financial Goal</label>
+            <select id="fin-goal">
+              <option value="emergency-fund">Build Emergency Fund</option>
+              <option value="home">Buy a Home</option>
+              <option value="retirement">Retire Early</option>
+              <option value="education">Education Fund</option>
+              <option value="travel">Travel Fund</option>
+              <option value="investment">Grow Investment Portfolio</option>
+              <option value="debt-free">Become Debt-Free</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Amount (₹)</label>
+            <input type="number" id="goal-amount" placeholder="500000" min="0">
+          </div>
+          <div class="field">
+            <label>Time Horizon (years)</label>
+            <div class="range-wrap">
+              <input type="range" id="time-horizon" min="1" max="30" value="3" oninput="document.getElementById('th-val').textContent=this.value+'y'">
+              <span class="range-val" id="th-val">3y</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Risk Appetite</label>
+            <select id="risk-appetite">
+              <option value="conservative">Conservative</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="aggressive">Aggressive</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Age Group</label>
+            <select id="age-group">
+              <option value="18-25">18–25 (Student/Early Career)</option>
+              <option value="26-35" selected>26–35 (Young Professional)</option>
+              <option value="36-50">36–50 (Mid Career)</option>
+              <option value="51-65">51–65 (Pre-Retirement)</option>
+              <option value="65+">65+ (Retired)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Dependants</label>
+            <select id="dependants">
+              <option value="0">None</option>
+              <option value="1">1 (Spouse/Parent)</option>
+              <option value="2">2 (Family)</option>
+              <option value="3+">3+ (Large Family)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Mode -->
+      <div class="card card-full">
+        <div class="card-label fin">🔍 Analysis Scope</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="mode-budget" checked style="width:auto;"> Budget Analysis
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="mode-invest" checked style="width:auto;"> Investment Strategy
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="mode-debt" checked style="width:auto;"> Debt Reduction Plan
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="mode-goal" checked style="width:auto;"> Goal-Based Planning
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="mode-tax" style="width:auto;"> Tax Optimization
+          </label>
+        </div>
+        <button class="cta-btn cta-fin" id="fin-btn" onclick="analyzeFinancial()">
+          <div class="btn-inner">
+            <span id="fin-btn-text">Generate Financial Plan</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Financial Output -->
+    <div class="output-card" id="fin-output">
+      <div class="output-header">
+        <h3>📋 Your Personalized Financial Plan</h3>
+        <span class="output-tag tag-fin">AI ANALYSIS</span>
+      </div>
+      <div class="output-body">
+        <div class="metrics-row" id="fin-metrics"></div>
+        <div class="section-label" style="margin-bottom:12px;">AI-Generated Insights &amp; Recommendations</div>
+        <div class="ai-response" id="fin-ai-response"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HEALTH MODULE ===== -->
+  <div class="module-panel health-panel" id="panel-health">
+
+    <div class="scenario-strip">
+      <span style="font-size:0.78rem;color:var(--muted);align-self:center;">Test scenarios:</span>
+      <button class="goal-scenario-btn" style="border-color:rgba(255,107,107,0.3);color:var(--health-accent);" onclick="loadHealthScenario('normal')">✅ Normal</button>
+      <button class="goal-scenario-btn" style="border-color:rgba(255,107,107,0.3);color:var(--health-accent);" onclick="loadHealthScenario('elevated')">⚠️ Elevated</button>
+      <button class="goal-scenario-btn" style="border-color:rgba(255,107,107,0.3);color:var(--health-accent);" onclick="loadHealthScenario('stage1')">🔴 Stage 1 HTN</button>
+      <button class="goal-scenario-btn" style="border-color:rgba(255,107,107,0.3);color:var(--health-accent);" onclick="loadHealthScenario('crisis')">🚨 Crisis</button>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Vital Signs -->
+      <div class="card">
+        <div class="card-label health">❤️ Vital Signs &amp; Clinical Data</div>
+        <div class="field-group">
+          <div class="field">
+            <label>Systolic BP (mmHg)</label>
+            <input type="number" id="systolic" placeholder="120" min="70" max="250">
+          </div>
+          <div class="field">
+            <label>Diastolic BP (mmHg)</label>
+            <input type="number" id="diastolic" placeholder="80" min="40" max="150">
+          </div>
+          <div class="field">
+            <label>Pulse Rate (bpm)</label>
+            <input type="number" id="pulse" placeholder="72" min="40" max="200">
+          </div>
+          <div class="field">
+            <label>BMI</label>
+            <input type="number" id="bmi" placeholder="24.5" step="0.1" min="10" max="60">
+          </div>
+          <div class="field">
+            <label>Age</label>
+            <input type="number" id="h-age" placeholder="45" min="18" max="100">
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lifestyle Factors -->
+      <div class="card">
+        <div class="card-label health">🏃 Lifestyle &amp; Medical History</div>
+        <div class="field-group">
+          <div class="field">
+            <label>Physical Activity</label>
+            <select id="activity">
+              <option value="sedentary">Sedentary (No exercise)</option>
+              <option value="light">Light (1–2x/week)</option>
+              <option value="moderate" selected>Moderate (3–5x/week)</option>
+              <option value="active">Active (6–7x/week)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Smoking Status</label>
+            <select id="smoking">
+              <option value="never">Never Smoked</option>
+              <option value="former">Former Smoker</option>
+              <option value="current">Current Smoker</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Alcohol Consumption</label>
+            <select id="alcohol">
+              <option value="none">None</option>
+              <option value="occasional">Occasional</option>
+              <option value="moderate">Moderate</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sleep (hrs/night)</label>
+            <div class="range-wrap">
+              <input type="range" id="sleep" min="3" max="12" value="7" oninput="document.getElementById('sleep-val').textContent=this.value+'h'">
+              <span class="range-val" id="sleep-val">7h</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Stress Level (1–10)</label>
+            <div class="range-wrap">
+              <input type="range" id="stress" min="1" max="10" value="5" oninput="document.getElementById('stress-val').textContent=this.value">
+              <span class="range-val" id="stress-val">5</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Daily Salt Intake</label>
+            <select id="salt">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="very-high">Very High</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Symptoms & History -->
+      <div class="card card-full">
+        <div class="card-label health">📋 Symptoms &amp; Medical History</div>
+        <div style="margin-bottom:14px;">
+          <div class="section-label" style="margin-bottom:8px;">Current Symptoms (select all that apply)</div>
+          <div class="checkbox-grid" id="symptom-grid">
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="headache"><div class="check-dot"></div><span>Headache</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="dizziness"><div class="check-dot"></div><span>Dizziness</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="chest-pain"><div class="check-dot"></div><span>Chest Pain</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="shortness-breath"><div class="check-dot"></div><span>Short of Breath</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="blurred-vision"><div class="check-dot"></div><span>Blurred Vision</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="fatigue"><div class="check-dot"></div><span>Fatigue</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="palpitations"><div class="check-dot"></div><span>Palpitations</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="nosebleed"><div class="check-dot"></div><span>Nosebleed</span>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <input type="checkbox" value="none"><div class="check-dot"></div><span>None</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:14px;">
+          <div class="field">
+            <label>Family History of Hypertension</label>
+            <select id="family-htn">
+              <option value="none">None</option>
+              <option value="parent">One Parent</option>
+              <option value="both-parents">Both Parents</option>
+              <option value="sibling">Sibling</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Diabetes Status</label>
+            <select id="diabetes">
+              <option value="none">No Diabetes</option>
+              <option value="pre">Pre-Diabetic</option>
+              <option value="type2">Type 2 Diabetes</option>
+              <option value="type1">Type 1 Diabetes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Current BP Medications</label>
+            <select id="medications">
+              <option value="none">None</option>
+              <option value="ace">ACE Inhibitors</option>
+              <option value="arb">ARBs</option>
+              <option value="ccb">Calcium Channel Blockers</option>
+              <option value="diuretics">Diuretics</option>
+              <option value="multiple">Multiple Medications</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Use Case / Context</label>
+            <select id="use-case">
+              <option value="routine">Routine Screening</option>
+              <option value="monitoring">Hypertension Monitoring</option>
+              <option value="preventive">Preventive Check</option>
+              <option value="triage">Emergency Triage</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="cta-btn cta-health" id="health-btn" onclick="analyzeHealth()">
+          <div class="btn-inner">
+            <span id="health-btn-text">Predict Hypertension Stage &amp; Risk</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Health Output -->
+    <div class="output-card" id="health-output">
+      <div class="output-header">
+        <h3>🩺 Hypertension Risk Assessment</h3>
+        <span class="output-tag tag-health">AI CLINICAL ANALYSIS</span>
+      </div>
+      <div class="output-body">
+        <div id="risk-display"></div>
+        <div class="metrics-row" id="health-metrics"></div>
+        <div class="section-label" style="margin-bottom:12px;">Clinical Analysis &amp; Personalized Recommendations</div>
+        <div class="ai-response" id="health-ai-response"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <strong>Medical Disclaimer:</strong> Hypertension predictions are for <em>informational and decision-support purposes only</em> — not a substitute for professional medical diagnosis or treatment. Always consult a licensed physician.<br>
+    💡 <strong>Financial Disclaimer:</strong> Financial advice generated is educational in nature. Consult a SEBI-registered advisor for investment decisions.<br><br>
+    Powered by Claude AI (Anthropic) &nbsp;·&nbsp; NexusAI Intelligence Suite &nbsp;·&nbsp; v2.0
+  </div>
+</div>
+
+<script>
+// ===== MODULE SWITCHING =====
+function switchModule(mod) {
+  document.getElementById('panel-fin').classList.remove('active');
+  document.getElementById('panel-health').classList.remove('active');
+  document.getElementById('tab-fin').className = 'tab-btn';
+  document.getElementById('tab-health').className = 'tab-btn';
+
+  document.getElementById(`panel-${mod}`).classList.add('active');
+  document.getElementById(`tab-${mod}`).className = `tab-btn active-${mod}`;
+}
+
+// ===== CHECKBOX TOGGLE =====
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+
+function getSymptoms() {
+  return [...document.querySelectorAll('#symptom-grid .check-item.checked')]
+    .map(el => el.querySelector('span').textContent).join(', ') || 'None';
+}
+
+// ===== SCENARIOS =====
+function loadScenario(type) {
+  const scenarios = {
+    student: { income: 15000, expenses: 12000, savings: 20000, debt: 0, 'total-debt': 0, 'emp-type': 'student', 'age-group': '18-25', dependants: '0', 'goal-amount': 100000, 'risk-appetite': 'moderate' },
+    professional: { income: 80000, expenses: 45000, savings: 250000, debt: 12000, 'total-debt': 400000, 'emp-type': 'salaried', 'age-group': '26-35', dependants: '1', 'goal-amount': 2000000, 'risk-appetite': 'aggressive' },
+    retiree: { income: 35000, expenses: 25000, savings: 5000000, debt: 0, 'total-debt': 0, 'emp-type': 'retired', 'age-group': '65+', dependants: '2', 'goal-amount': 500000, 'risk-appetite': 'conservative' }
+  };
+  const s = scenarios[type];
+  Object.entries(s).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+}
+
+function loadHealthScenario(type) {
+  const scenarios = {
+    normal: { systolic: 115, diastolic: 75, pulse: 70, bmi: 23.5, 'h-age': 32 },
+    elevated: { systolic: 128, diastolic: 82, pulse: 78, bmi: 27.2, 'h-age': 45 },
+    stage1: { systolic: 145, diastolic: 92, pulse: 85, bmi: 30.1, 'h-age': 55 },
+    crisis: { systolic: 185, diastolic: 115, pulse: 98, bmi: 34.5, 'h-age': 62 }
+  };
+  const s = scenarios[type];
+  Object.entries(s).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+}
+
+// ===== FINANCIAL ANALYSIS =====
+async function analyzeFinancial() {
+  const income = parseFloat(document.getElementById('income').value) || 0;
+  const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+  const savings = parseFloat(document.getElementById('savings').value) || 0;
+  const debt = parseFloat(document.getElementById('debt').value) || 0;
+  const totalDebt = parseFloat(document.getElementById('total-debt').value) || 0;
+  const empType = document.getElementById('emp-type').value;
+  const goal = document.getElementById('fin-goal').value;
+  const goalAmount = parseFloat(document.getElementById('goal-amount').value) || 0;
+  const timeHorizon = document.getElementById('time-horizon').value;
+  const riskAppetite = document.getElementById('risk-appetite').value;
+  const ageGroup = document.getElementById('age-group').value;
+  const dependants = document.getElementById('dependants').value;
+
+  if (!income || !expenses) {
+    alert('Please enter your monthly income and expenses to continue.');
+    return;
+  }
+
+  const modes = [];
+  if (document.getElementById('mode-budget').checked) modes.push('Budget Analysis');
+  if (document.getElementById('mode-invest').checked) modes.push('Investment Strategy');
+  if (document.getElementById('mode-debt').checked) modes.push('Debt Reduction');
+  if (document.getElementById('mode-goal').checked) modes.push('Goal-Based Planning');
+  if (document.getElementById('mode-tax').checked) modes.push('Tax Optimization');
+
+  // Computed metrics
+  const disposable = income - expenses - debt;
+  const savingsRate = income > 0 ? ((disposable / income) * 100).toFixed(1) : 0;
+  const debtToIncome = income > 0 ? ((debt / income) * 100).toFixed(1) : 0;
+  const monthlyToGoal = goalAmount && timeHorizon ? (goalAmount / (timeHorizon * 12)).toFixed(0) : 0;
+
+  // Show metrics
+  document.getElementById('fin-metrics').innerHTML = `
+    <div class="metric">
+      <div class="metric-val ${disposable >= 0 ? 'fin' : 'health'}">₹${Math.abs(disposable).toLocaleString('en-IN')}</div>
+      <div class="metric-lbl">Monthly Surplus${disposable < 0 ? ' (Deficit)' : ''}</div>
+      <div class="progress-bar-wrap"><div class="progress-fill fill-fin" style="width:${Math.min(100, Math.abs(savingsRate))}%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-val ${savingsRate >= 20 ? 'fin' : savingsRate >= 10 ? 'warn' : 'health'}">${savingsRate}%</div>
+      <div class="metric-lbl">Savings Rate</div>
+      <div class="progress-bar-wrap"><div class="progress-fill fill-${savingsRate >= 20 ? 'fin' : 'gold'}" style="width:${Math.min(100, savingsRate)}%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-val ${debtToIncome <= 30 ? 'fin' : debtToIncome <= 50 ? 'warn' : 'health'}">${debtToIncome}%</div>
+      <div class="metric-lbl">Debt-to-Income</div>
+      <div class="progress-bar-wrap"><div class="progress-fill fill-${debtToIncome <= 30 ? 'fin' : 'gold'}" style="width:${Math.min(100, debtToIncome)}%"></div></div>
+    </div>
+  `;
+
+  document.getElementById('fin-output').classList.add('visible');
+
+  const btn = document.getElementById('fin-btn');
+  const btnText = document.getElementById('fin-btn-text');
+  btn.disabled = true;
+  btnText.innerHTML = '<div class="spinner"></div> Generating Plan...';
+
+  const prompt = `You are a certified financial planner specializing in Indian personal finance. Analyze this user's financial profile and provide detailed, actionable advice.
+
+FINANCIAL PROFILE:
+- Monthly Income: ₹${income.toLocaleString('en-IN')}
+- Monthly Expenses: ₹${expenses.toLocaleString('en-IN')}
+- Monthly Debt Payments: ₹${debt.toLocaleString('en-IN')}
+- Total Debt Outstanding: ₹${totalDebt.toLocaleString('en-IN')}
+- Current Savings: ₹${savings.toLocaleString('en-IN')}
+- Monthly Surplus: ₹${disposable.toLocaleString('en-IN')}
+- Savings Rate: ${savingsRate}%
+- Debt-to-Income Ratio: ${debtToIncome}%
+- Employment: ${empType}
+- Age Group: ${ageGroup}
+- Dependants: ${dependants}
+- Risk Appetite: ${riskAppetite}
+- Primary Goal: ${goal}
+- Goal Amount: ₹${goalAmount.toLocaleString('en-IN')}
+- Timeline: ${timeHorizon} years
+- Monthly Required for Goal: ₹${monthlyToGoal}
+- Analysis Requested: ${modes.join(', ')}
+
+Provide a comprehensive financial plan covering:
+1. 📊 FINANCIAL HEALTH ASSESSMENT — Rate overall financial health (0–100) and explain key indicators
+2. 🎯 GOAL FEASIBILITY — Is the goal achievable? What adjustments are needed?
+3. 💰 BUDGET OPTIMIZATION — Specific expense categories to review using 50/30/20 rule adaptation
+4. 📈 INVESTMENT ROADMAP — SIP amounts, asset allocation (equity/debt/gold), specific fund categories suitable for risk profile
+5. 💳 DEBT STRATEGY — Avalanche or snowball method recommendation with timeline to debt freedom
+6. 🛡️ PROTECTION PLAN — Emergency fund target, insurance coverage needed
+7. 📅 90-DAY ACTION PLAN — 3 concrete steps to take in the next 90 days
+
+Use Indian context (INR, SIP, PPF, NPS, ELSS, FD, etc.). Be specific with numbers. Format clearly with sections.`;
+
+  const responseEl = document.getElementById('fin-ai-response');
+  responseEl.textContent = '';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        stream: true,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+              responseEl.textContent += parsed.delta.text;
+              responseEl.scrollTop = responseEl.scrollHeight;
+            }
+          } catch {}
+        }
+      }
+    }
+  } catch (err) {
+    // Fallback non-streaming
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await resp.json();
+      responseEl.textContent = data.content?.map(b => b.text || '').join('') || 'Unable to generate analysis. Please try again.';
+    } catch (e) {
+      responseEl.textContent = '⚠️ Error connecting to AI. Please check your connection and try again.';
+    }
+  }
+
+  btn.disabled = false;
+  btnText.textContent = 'Generate Financial Plan';
+  responseEl.scrollTop = responseEl.scrollHeight;
+}
+
+// ===== HEALTH ANALYSIS =====
+async function analyzeHealth() {
+  const systolic = parseFloat(document.getElementById('systolic').value) || 0;
+  const diastolic = parseFloat(document.getElementById('diastolic').value) || 0;
+  const pulse = parseFloat(document.getElementById('pulse').value) || 0;
+  const bmi = parseFloat(document.getElementById('bmi').value) || 0;
+  const age = parseFloat(document.getElementById('h-age').value) || 0;
+  const gender = document.getElementById('gender').value;
+  const activity = document.getElementById('activity').value;
+  const smoking = document.getElementById('smoking').value;
+  const alcohol = document.getElementById('alcohol').value;
+  const sleep = document.getElementById('sleep').value;
+  const stress = document.getElementById('stress').value;
+  const salt = document.getElementById('salt').value;
+  const symptoms = getSymptoms();
+  const familyHtn = document.getElementById('family-htn').value;
+  const diabetes = document.getElementById('diabetes').value;
+  const medications = document.getElementById('medications').value;
+  const useCase = document.getElementById('use-case').value;
+
+  if (!systolic || !diastolic) {
+    alert('Please enter systolic and diastolic blood pressure readings.');
+    return;
+  }
+
+  // Classify BP stage
+  let stage, stageClass;
+  if (systolic < 120 && diastolic < 80) { stage = 'Normal'; stageClass = 'risk-low'; }
+  else if (systolic < 130 && diastolic < 80) { stage = 'Elevated'; stageClass = 'risk-elevated'; }
+  else if ((systolic >= 130 && systolic < 140) || (diastolic >= 80 && diastolic < 90)) { stage = 'Stage 1 Hypertension'; stageClass = 'risk-high'; }
+  else if (systolic >= 140 || diastolic >= 90) {
+    if (systolic >= 180 || diastolic >= 120) { stage = 'Hypertensive Crisis'; stageClass = 'risk-crisis'; }
+    else { stage = 'Stage 2 Hypertension'; stageClass = 'risk-high'; }
+  }
+
+  // Risk score (simple)
+  let riskScore = 0;
+  if (systolic >= 130) riskScore += 20;
+  if (diastolic >= 85) riskScore += 15;
+  if (age > 55) riskScore += 15;
+  if (smoking === 'current') riskScore += 15;
+  if (bmi > 30) riskScore += 10;
+  if (familyHtn !== 'none') riskScore += 10;
+  if (diabetes !== 'none') riskScore += 10;
+  if (stress > 7) riskScore += 5;
+  riskScore = Math.min(100, riskScore);
+
+  document.getElementById('risk-display').innerHTML = `
+    <div class="risk-badge ${stageClass}">
+      ${stage === 'Normal' ? '✅' : stage === 'Elevated' ? '⚠️' : stage === 'Hypertensive Crisis' ? '🚨' : '🔴'}
+      ${stage}
+    </div>
+  `;
+
+  document.getElementById('health-metrics').innerHTML = `
+    <div class="metric">
+      <div class="metric-val health">${systolic}/${diastolic}</div>
+      <div class="metric-lbl">Blood Pressure (mmHg)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val ${riskScore < 30 ? 'fin' : riskScore < 60 ? 'warn' : 'health'}">${riskScore}%</div>
+      <div class="metric-lbl">Cardiovascular Risk Score</div>
+      <div class="progress-bar-wrap"><div class="progress-fill fill-health" style="width:${riskScore}%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-val ${bmi < 25 ? 'fin' : bmi < 30 ? 'warn' : 'health'}">${bmi || '—'}</div>
+      <div class="metric-lbl">BMI</div>
+    </div>
+  `;
+
+  document.getElementById('health-output').classList.add('visible');
+
+  const btn = document.getElementById('health-btn');
+  const btnText = document.getElementById('health-btn-text');
+  btn.disabled = true;
+  btnText.innerHTML = '<div class="spinner"></div> Analyzing...';
+
+  const prompt = `You are a clinical hypertension specialist AI providing decision-support analysis (NOT medical diagnosis). Analyze this patient's data and provide a structured clinical assessment.
+
+PATIENT PROFILE:
+- Blood Pressure: ${systolic}/${diastolic} mmHg → Classified: ${stage}
+- Pulse Rate: ${pulse} bpm
+- BMI: ${bmi}
+- Age: ${age} | Gender: ${gender}
+- Lifestyle: Activity=${activity}, Smoking=${smoking}, Alcohol=${alcohol}
+- Sleep: ${sleep} hrs/night, Stress Level: ${stress}/10, Salt Intake: ${salt}
+- Current Symptoms: ${symptoms}
+- Family History of Hypertension: ${familyHtn}
+- Diabetes: ${diabetes}
+- Current Medications: ${medications}
+- Use Case: ${useCase}
+- Calculated Cardiovascular Risk Score: ${riskScore}%
+
+Provide a structured clinical decision-support analysis:
+1. 🔬 STAGE CLASSIFICATION & RATIONALE — Explain the BP stage classification per ACC/AHA guidelines and what it means
+2. 🎯 RISK FACTOR ANALYSIS — Identify modifiable and non-modifiable risk factors; highlight most urgent ones
+3. 💊 MONITORING PROTOCOL — Recommended BP monitoring frequency, additional tests to consider (labs, ECG, etc.)
+4. 🥗 LIFESTYLE INTERVENTION PLAN — DASH diet specifics, exercise prescription (type, duration, intensity), weight targets
+5. 🧘 STRESS & SLEEP MANAGEMENT — Specific evidence-based techniques based on profile
+6. ⚕️ CLINICAL GUIDANCE — When to seek immediate care, medication considerations (general guidance only)
+7. 📊 90-DAY MONITORING ROADMAP — Specific measurable targets for BP, weight, lifestyle metrics
+${stage === 'Hypertensive Crisis' ? '🚨 URGENT: This reading indicates a hypertensive crisis. Emphasize immediate emergency care first.' : ''}
+
+IMPORTANT: Always include the disclaimer that this is AI decision-support only and to consult a physician.`;
+
+  const responseEl = document.getElementById('health-ai-response');
+  responseEl.textContent = '';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        stream: true,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+              responseEl.textContent += parsed.delta.text;
+              responseEl.scrollTop = responseEl.scrollHeight;
+            }
+          } catch {}
+        }
+      }
+    }
+  } catch (err) {
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await resp.json();
+      responseEl.textContent = data.content?.map(b => b.text || '').join('') || 'Unable to generate analysis.';
+    } catch (e) {
+      responseEl.textContent = '⚠️ Error connecting to AI. Please check your connection and try again.';
+    }
+  }
+
+  btn.disabled = false;
+  btnText.textContent = 'Predict Hypertension Stage & Risk';
+  responseEl.scrollTop = responseEl.scrollHeight;
+}
+</script>
+</body>
+</html>
